@@ -42,17 +42,26 @@ def calculate_price(source_remaining_cards: dict) -> dict:
     for card in source_remaining_cards:
         my_params["identifiers"].append({"name" : card})
 
-    print(my_params)
-    my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10)
     
+    my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10)
 
     for card in my_responce.json()["data"]:
-        result_decklist.update({card["name"] : card["prices"]["eur"]})
+        if card["prices"]["eur"] != None:
+            result_decklist.update({card["name"] : float(card["prices"]["eur"])})
+        elif card["prices"]["usd"] != None:
+            result_decklist.update({card["name"] : float(card["prices"]["usd"])})
+        else:
+            result_decklist.update({card["name"] : 0})
         
     return result_decklist
 
+def combine_total_result(remaining_cards_list: dict, price_list: dict):
+    result_deck_price_list = {}
+    
+    for card in remaining_cards_list:
+        result_deck_price_list.update({card: [remaining_cards_list[card], price_list[card]]})
 
-
+    return result_deck_price_list
 
 the_deck = {}
 with open("RedAggro.txt", "r", encoding="utf-8") as f:
@@ -68,6 +77,8 @@ remaining_cards = compare_decklist(the_collection, the_deck)
 # test_price = {"something" : {"amount" : 4, "price" : 10}}
 test_result = calculate_price(the_deck)
 
-print(test_result)
+# print(test_result)
 # print(remaining_cards)
-print()
+# print()
+
+print(combine_total_result(remaining_cards, test_result))
