@@ -63,6 +63,22 @@ def combine_total_result(remaining_cards_list: dict, price_list: dict):
 
     return result_deck_price_list
 
+def recursuve_subtraction(total_calcucated_result, index = -1):
+    if total_calcucated_result[index][0] == 0:
+        recursuve_subtraction(total_calcucated_result, index - 1)
+    else:
+        total_calcucated_result[index][0] -= 1
+    return 0
+
+def calculate_total_price(result_deck_price_list: dict, proxy_limit: int):
+    total_calculated_result = sorted(result_deck_price_list.items(), key=lambda item: item[1][1])
+
+    for i in range(proxy_limit):
+        recursuve_subtraction(total_calculated_result)
+    # print(total_calculated_result[1])
+
+
+    return total_calculated_result
 the_deck = {}
 with open("RedAggro.txt", "r", encoding="utf-8") as f:
     the_deck = read_decklist(f)
@@ -81,4 +97,6 @@ test_result = calculate_price(the_deck)
 # print(remaining_cards)
 # print()
 
-print(combine_total_result(remaining_cards, test_result))
+all_cards_with_prices = combine_total_result(remaining_cards, test_result)
+print(calculate_total_price(all_cards_with_prices, 2))
+
