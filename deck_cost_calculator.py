@@ -25,14 +25,20 @@ def read_decklist(f) -> dict:
 
 def compare_decklist(collection_list: dict, target_decklist:dict) -> dict:
     result_decklist = {}
+    matched_cards = {}
     for card in target_decklist:
         
         result_decklist.update({card : target_decklist[card] - collection_list.get(card, 0)})
 
         if result_decklist[card] < 0:
             result_decklist[card] = 0
-        
-    return result_decklist
+
+        if collection_list.get(card, 0) >= 4:
+            matched_cards.update({card : 4})
+        elif collection_list.get(card, 0):
+            matched_cards.update({card : collection_list.get(card, 0)})
+
+    return result_decklist, matched_cards
 
 
 
@@ -63,48 +69,67 @@ def combine_total_result(remaining_cards_list: dict, price_list: dict):
 
     return result_deck_price_list
 
-def recursuve_subtraction(total_calcucated_result, index = -1):
+def recursuve_subtraction(total_calcucated_result, proxy_cards = {}, index = -1):
+    
     if total_calcucated_result[index][1][0] == 0:
-        recursuve_subtraction(total_calcucated_result, index - 1)
+        recursuve_subtraction(total_calcucated_result, index=index - 1)
     else:
         total_calcucated_result[index][1][0] -= 1
-    return 0
+        proxy_cards.update({total_calcucated_result[index][0] : proxy_cards.get(total_calcucated_result[index][0], 0) + 1})
+        print(total_calcucated_result[index][0], proxy_cards.get(total_calcucated_result[index][0], 0))
+    return proxy_cards
 
 def calculate_total_price(result_deck_price_list: dict, proxy_limit: int):
     total_calculated_result = sorted(result_deck_price_list.items(), key=lambda item: item[1][1])
+    proxy_cards = {}
+    for i in range(proxy_limit):       
+        proxy_cards = recursuve_subtraction(total_calculated_result, proxy_cards)
 
-    for i in range(proxy_limit):
-        recursuve_subtraction(total_calculated_result)
+    print("че получилось", proxy_cards)
     # print(total_calculated_result[1])
 
 
-    return total_calculated_result
-the_deck = {}
+    return total_calculated_result, proxy_cards
+
+
+def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
+    remaining_cards, matched_cards = compare_decklist(collection, target_decklist)
+    test_result = calculate_price(target_decklist)
+    all_cards_with_prices = combine_total_result(remaining_cards, test_result)
+    final_result, proxy_cards = calculate_total_price(all_cards_with_prices, proxy_limit)
+    summ = 0
+    for card in final_result:       
+        summ += (card[1][0] * card[1][1])
+
+    print("Итого надо денег: ", summ, "EUR")
+    print("Недостающие карты:")
+    for card in final_result:
+        if card[1][0] != 0:
+            print(card[0], card[1][0], "(", card[1][1], "EUR за шт.)")
+    print("Карты, которые уже есть в квартире:")
+    for card in matched_cards:
+        print(card, matched_cards.get(card))
+
+    print("Карты, которые нужно проксить: ")
+    for card in proxy_cards:
+        print(card, proxy_cards.get(card, 0))
+    return 0
+
 with open("RedAggro.txt", "r", encoding="utf-8") as f:
     the_deck = read_decklist(f)
 
-the_collection = {}
+
 with open("MyCollection.txt", "r", encoding="utf-8") as f:
     the_collection = read_decklist(f)
 
-# print(the_deck)
-remaining_cards = compare_decklist(the_collection, the_deck)
 
-# test_price = {"something" : {"amount" : 4, "price" : 10}}
-test_result = calculate_price(the_deck)
 
-# print(test_result)
-# print(remaining_cards)
-# print()
+aggregation_and_layout(the_deck, the_collection, 8)
 
-all_cards_with_prices = combine_total_result(remaining_cards, test_result)
-final_result = calculate_total_price(all_cards_with_prices, 0)
 
-summ = 0
-for card in final_result:
-    print(card[1][0], card[1][1])
-    summ += (card[1][0] * card[1][1])
 
-print(summ)
+
+
+
 
 
