@@ -72,11 +72,11 @@ def combine_total_result(remaining_cards_list: dict, price_list: dict):
 def recursuve_subtraction(total_calcucated_result, proxy_cards = {}, index = -1):
     
     if total_calcucated_result[index][1][0] == 0:
-        recursuve_subtraction(total_calcucated_result, index=index - 1)
+        recursuve_subtraction(total_calcucated_result, proxy_cards=proxy_cards, index=index - 1)
     else:
         total_calcucated_result[index][1][0] -= 1
         proxy_cards.update({total_calcucated_result[index][0] : proxy_cards.get(total_calcucated_result[index][0], 0) + 1})
-        print(total_calcucated_result[index][0], proxy_cards.get(total_calcucated_result[index][0], 0))
+        
     return proxy_cards
 
 def calculate_total_price(result_deck_price_list: dict, proxy_limit: int):
@@ -85,7 +85,7 @@ def calculate_total_price(result_deck_price_list: dict, proxy_limit: int):
     for i in range(proxy_limit):       
         proxy_cards = recursuve_subtraction(total_calculated_result, proxy_cards)
 
-    print("че получилось", proxy_cards)
+    
     # print(total_calculated_result[1])
 
 
