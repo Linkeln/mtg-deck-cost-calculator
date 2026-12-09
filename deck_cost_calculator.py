@@ -125,7 +125,6 @@ with open("MyCollection.txt", "r", encoding="utf-8") as f:
     the_collection = read_decklist(f)
 
 
-
 aggregation_and_layout(the_deck, the_collection, 8)
 
 
