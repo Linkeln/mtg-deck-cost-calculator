@@ -13,13 +13,17 @@ my_headers = {
 
 def read_decklist(f) -> dict:
     target_decklist ={}
+
+    # if type(f) == "class":
+    f = f.splitlines(True)
+    #     st.write("Пенис ни")
     for line in f:       
         if line[0].isdigit():
             line=line.rstrip()
-
-            card_name = line.split(maxsplit=1)[1]
-            card_amount = int(line.split(maxsplit=1)[0])
-            target_decklist.update({card_name : card_amount + target_decklist.get(card_name, 0)}) #правильнее сделать как здесь или завести еще один массив?
+            # print(line)
+            
+            card_amount, card_name = line.split(maxsplit=1)
+            target_decklist.update({card_name : int(int(card_amount) + target_decklist.get(card_name, 0))}) #правильнее сделать как здесь или завести еще один массив?
 
     return target_decklist
 
@@ -28,6 +32,7 @@ def read_decklist(f) -> dict:
 def compare_decklist(collection_list: dict, target_decklist:dict) -> dict:
     result_decklist = {}
     matched_cards = {}
+    # st.write(target_decklist)
     for card in target_decklist:
         
         result_decklist.update({card : target_decklist[card] - collection_list.get(card, 0)})
@@ -100,32 +105,50 @@ def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
     all_cards_with_prices = combine_total_result(remaining_cards, test_result)
     final_result, proxy_cards = calculate_total_price(all_cards_with_prices, proxy_limit)
     summ = 0
+    missing_cards = {}
+    cards_already_owned = {}
+    cards_to_proxy = {}
+
+
+
     for card in final_result:       
         summ += (card[1][0] * card[1][1])
 
-    print("Итого надо денег: ", summ, "EUR")
-    print("Недостающие карты:")
+    #print("Итого надо денег: ", str(summ)[:5], "EUR")
+
+
+    # print("Недостающие карты:")
     for card in final_result:
         if card[1][0] != 0:
-            print(card[0], card[1][0], "(", card[1][1], "EUR за шт.)")
-    print("Карты, которые уже есть в квартире:")
+            # print(card[0], card[1][0], "(", card[1][1], "EUR за шт.)")
+            missing_cards.update({card[0] : [card[1][0], card[1][1]]})
+
+
+    #print("Карты, которые уже есть в квартире:")
     for card in matched_cards:
-        print(card, matched_cards.get(card))
+        #print(card, matched_cards.get(card))
+        cards_already_owned.update({card: matched_cards.get(card)})
 
-    print("Карты, которые нужно проксить: ")
+    # print("Карты, которые нужно проксить: ")
     for card in proxy_cards:
-        print(card, proxy_cards.get(card, 0))
-    return 0
+        #print(card, proxy_cards.get(card, 0))
+        cards_to_proxy.update({card: proxy_cards.get(card, 0)})
 
-with open("RedAggro.txt", "r", encoding="utf-8") as f:
-    the_deck = read_decklist(f)
-
-
-with open("MyCollection.txt", "r", encoding="utf-8") as f:
-    the_collection = read_decklist(f)
+    return float(str(summ)[:5]), missing_cards, cards_already_owned, cards_to_proxy
 
 
-aggregation_and_layout(the_deck, the_collection, 8)
+
+# if __name__ == "__main__":
+#     with open("RedAggro.txt", "r", encoding="utf-8") as f:
+#         the_deck = read_decklist(f)
+    
+
+#     with open("MyCollection.txt", "r", encoding="utf-8") as f:
+#         the_collection = read_decklist(f)
+
+
+
+#     aggregation_and_layout(the_deck, the_collection, 8)
 
 
 

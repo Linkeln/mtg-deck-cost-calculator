@@ -1,9 +1,15 @@
 import requests
 MyHeaders = {
-"User-Agent": "MTGExampleApp/1.0",
-"Accept": "json"
+"User-Agent" : "MyAppTest228322",
+"Accept" : "*/*"
 }
-SearchAddress = "https://api.scryfall.com/cards/search?order=cmc&q=Night"
-Something = requests.get(SearchAddress, headers=MyHeaders)
+SearchAddress = "https://api.scryfall.com/cards/search?order=cmc&q=night"
+Something12 = requests.get(SearchAddress, headers=MyHeaders)
 
-print(Something)
+
+#for card in Something12.json()["data"]:
+#    print(card["name"])
+
+#print(Something12.json()["data"][1])
+mox = requests.get("https://moxfield.com/decks/54nkw8veo0mwJ9b7YtwKuQ")
+print(mox.text)
