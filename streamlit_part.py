@@ -6,8 +6,10 @@ st.title("и1")
 with open("MyCollection.txt", "r", encoding="utf-8") as f:
          collection = f.read()
 pasted_decklist = st.text_area("huiasd")
-proxy_limit = st.selectbox("лимит проксей", options=[2, 4, 6])
-if pasted_decklist and proxy_limit:
+proxy_limit = st.selectbox("лимит проксей", options=[0, 8, 16, 30], accept_new_options=True)
+
+start_button = st.button("Начать подсчет ебать")
+if pasted_decklist and start_button:
     sum_price, missing_cards, cards_already_owned, cards_to_proxy = cal.aggregation_and_layout(cal.read_decklist(pasted_decklist), collection=cal.read_decklist(collection), proxy_limit=proxy_limit)
     st.header(("Итого нужно " + str(sum_price) + " EUR"))
 

@@ -40,10 +40,13 @@ def compare_decklist(collection_list: dict, target_decklist:dict) -> dict:
         if result_decklist[card] < 0:
             result_decklist[card] = 0
 
-        if collection_list.get(card, 0) >= 4:
-            matched_cards.update({card : 4})
-        elif collection_list.get(card, 0):
-            matched_cards.update({card : collection_list.get(card, 0)})
+
+        if min(collection_list.get(card, 0), target_decklist[card]) != 0:
+            matched_cards.update({card : min(collection_list.get(card, 0), target_decklist[card])})
+        # if collection_list.get(card, 0) >= 4:
+        #     matched_cards.update({card : 4})
+        # elif collection_list.get(card, 0):
+        #     matched_cards.update({card : collection_list.get(card, 0)})
 
     return result_decklist, matched_cards
 
@@ -90,8 +93,10 @@ def calculate_total_price(result_deck_price_list: dict, proxy_limit: int):
     total_calculated_result = sorted(result_deck_price_list.items(), key=lambda item: item[1][1])
     proxy_cards = {}
     for i in range(proxy_limit):       
-        proxy_cards = recursuve_subtraction(total_calculated_result, proxy_cards)
-
+        try:
+            proxy_cards = recursuve_subtraction(total_calculated_result, proxy_cards)
+        except IndexError:
+            break
     
     # print(total_calculated_result[1])
 
@@ -138,17 +143,17 @@ def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
 
 
 
-# if __name__ == "__main__":
-#     with open("RedAggro.txt", "r", encoding="utf-8") as f:
-#         the_deck = read_decklist(f)
+if __name__ == "__main__":
+    with open("RedAggro.txt", "r", encoding="utf-8") as f:
+        the_deck = read_decklist(f.read())
     
 
-#     with open("MyCollection.txt", "r", encoding="utf-8") as f:
-#         the_collection = read_decklist(f)
+    with open("MyCollection.txt", "r", encoding="utf-8") as f:
+        the_collection = read_decklist(f.read())
 
 
 
-#     aggregation_and_layout(the_deck, the_collection, 8)
+    aggregation_and_layout(the_deck, the_collection, 8)
 
 
 
