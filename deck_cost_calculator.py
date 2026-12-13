@@ -144,16 +144,16 @@ def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
 
 
 if __name__ == "__main__":
-    with open("RedAggro.txt", "r", encoding="utf-8") as f:
-        the_deck = read_decklist(f.read())
+    result_decklist = {}
+    my_params = {"identifiers" : []}
     
+    my_params["identifiers"].append({"name" : "Zora, Spider Fancier"})
 
-    with open("MyCollection.txt", "r", encoding="utf-8") as f:
-        the_collection = read_decklist(f.read())
+    # после неулачех пост рапросов короче делать гет звпрос, если не прокатит то делать словать под карты из спайдермена
+    my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10)
+    my_get_request  = requests.get("")
+    print(my_responce.text)
 
-
-
-    aggregation_and_layout(the_deck, the_collection, 8)
 
 
 
