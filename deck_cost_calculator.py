@@ -146,13 +146,21 @@ def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
 if __name__ == "__main__":
     result_decklist = {}
     my_params = {"identifiers" : []}
+    MyHeaders = {
+    "User-Agent" : "MyAppTest228322",
+    "Accept" : "*/*",
     
+    }
+    my_get_params = {"fuzzy" : "Zora, Spider Fancier"}
     my_params["identifiers"].append({"name" : "Zora, Spider Fancier"})
 
     # после неулачех пост рапросов короче делать гет звпрос, если не прокатит то делать словать под карты из спайдермена
+    # дальше мудохаемся
+    # https://api.scryfall.com/cards/search?q=set:om1 aunt&unique=prints
     my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10)
-    my_get_request  = requests.get("")
+    my_get_request  = requests.get("https://api.scryfall.com/cards/named", headers=MyHeaders, json=my_get_params)
     print(my_responce.text)
+    print(my_get_request.text)
 
 
 
