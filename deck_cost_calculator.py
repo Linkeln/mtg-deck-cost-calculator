@@ -59,9 +59,9 @@ def calculate_price(source_remaining_cards: dict) -> dict:
         my_params["identifiers"].append({"name" : card})
 
     
-    my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10)
+    my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10).json()
 
-    for card in my_responce.json()["data"]:
+    for card in my_responce["data"]:
         if card["prices"]["eur"] != None:
             result_decklist.update({card["name"] : float(card["prices"]["eur"])})
         elif card["prices"]["usd"] != None:
@@ -103,6 +103,18 @@ def calculate_total_price(result_deck_price_list: dict, proxy_limit: int):
 
     return total_calculated_result, proxy_cards
 
+def check_for_bullshit_not_found_cards_blyat(target_decklist: dict):
+    test_post_request_info = {"identifiers" : []}
+    for card in target_decklist:
+        test_post_request_info["identifiers"].append({"name" : card})
+    result_request = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=test_post_request_info, timeout=10).json()
+
+    for card in result_request["not_found"]:
+        missing_card = requests.get("https://api.scryfall.com/cards/named", headers=MyHeaders, params={"fuzzy" : card["name"]}).json()
+        target_decklist.update({missing_card["name"] : target_decklist.get(card["name"])})
+        target_decklist.pop(card["name"], None)
+        
+    return target_decklist
 
 def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
     remaining_cards, matched_cards = compare_decklist(collection, target_decklist)
@@ -145,23 +157,32 @@ def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
 
 if __name__ == "__main__":
     result_decklist = {}
-    my_params = {"identifiers" : []}
+    my_params1 = {"identifiers" : []}
+    my_params2 = {"identifiers" : []}
     MyHeaders = {
     "User-Agent" : "MyAppTest228322",
     "Accept" : "*/*",
     
     }
-    my_get_params = {"fuzzy" : "Zora, Spider Fancier"}
-    my_params["identifiers"].append({"name" : "Zora, Spider Fancier"})
+    # my_get_params = {"fuzzy": "Zora, Spider Fancier"}
+    # my_params1["identifiers"].append({"name" : "Zora, Spider Fancier"})
+    # my_params1["identifiers"].append({"name" : "Aunt May"})
 
-    # после неулачех пост рапросов короче делать гет звпрос, если не прокатит то делать словать под карты из спайдермена
-    # дальше мудохаемся
-    # https://api.scryfall.com/cards/search?q=set:om1 aunt&unique=prints
-    my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10)
-    my_get_request  = requests.get("https://api.scryfall.com/cards/named", headers=MyHeaders, json=my_get_params)
-    print(my_responce.text)
-    print(my_get_request.text)
+    # # после неулачех пост рапросов короче делать гет звпрос, если не прокатит то делать словать под карты из спайдермена
+    # # дальше мудохаемся
+    # # https://api.scryfall.com/cards/search?q=set:om1 aunt&unique=prints
+    # my_responce1 = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params1, timeout=10)
+    # #my_responce2 = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params2, timeout=10)
+    
+    # my_get_request  = requests.get("https://api.scryfall.com/cards/named", headers=MyHeaders, params=my_get_params)
+    
+    # print(my_responce1.text)
+    # #print(my_responce2.text)
+    # # print(my_get_request.json()["name"])
+    with open("MyCollection.txt", "r", encoding="utf-8") as f:
+         collection = f.read()
 
+    print(check_for_bullshit_not_found_cards_blyat(read_decklist(collection)))
 
 
 
