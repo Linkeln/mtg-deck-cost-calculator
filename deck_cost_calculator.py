@@ -104,20 +104,30 @@ def calculate_total_price(result_deck_price_list: dict, proxy_limit: int):
     return total_calculated_result, proxy_cards
 
 def check_for_bullshit_not_found_cards_blyat(target_decklist: dict):
+
+    my_headers = {
+    "User-Agent" : "MyDeckCostCalculator_1.0",
+    "Accept" : "*/*",
+    "Content-Type" : "application/json"
+    }
+
     test_post_request_info = {"identifiers" : []}
     for card in target_decklist:
         test_post_request_info["identifiers"].append({"name" : card})
     result_request = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=test_post_request_info, timeout=10).json()
 
     for card in result_request["not_found"]:
-        missing_card = requests.get("https://api.scryfall.com/cards/named", headers=MyHeaders, params={"fuzzy" : card["name"]}).json()
+        missing_card = requests.get("https://api.scryfall.com/cards/named", headers=my_headers, params={"fuzzy" : card["name"]}).json()
         target_decklist.update({missing_card["name"] : target_decklist.get(card["name"])})
         target_decklist.pop(card["name"], None)
-        
+        # тут должна быть небольшая задержка, потому что скрайфолл не поддерживает больше 10 запросов в секунду
+        # но если у тебя в колоде больше 10 карт из спайдермена то ты долбаеб и заслуживаешь всех несчастий, что тебя настигнут
     return target_decklist
 
 def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
-    remaining_cards, matched_cards = compare_decklist(collection, target_decklist)
+    checked_target_decklist = check_for_bullshit_not_found_cards_blyat(target_decklist)
+
+    remaining_cards, matched_cards = compare_decklist(collection, checked_target_decklist)
     test_result = calculate_price(target_decklist)
     all_cards_with_prices = combine_total_result(remaining_cards, test_result)
     final_result, proxy_cards = calculate_total_price(all_cards_with_prices, proxy_limit)

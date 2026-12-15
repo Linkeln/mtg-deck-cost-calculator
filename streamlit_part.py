@@ -1,12 +1,14 @@
 import streamlit as st
 import deck_cost_calculator as cal
 
+
+
 st.title("и1")
 
 with open("MyCollection.txt", "r", encoding="utf-8") as f:
          collection = f.read()
 pasted_decklist = st.text_area("huiasd")
-proxy_limit = st.selectbox("лимит проксей", options=[2, 4, 6])
+proxy_limit = st.selectbox("лимит проксей", options=[0, 8, 10, 16, 30])
 
 go_button = st.button("Начать подсчет ебать")
 if pasted_decklist and go_button:
