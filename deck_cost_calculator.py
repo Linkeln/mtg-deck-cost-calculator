@@ -198,7 +198,7 @@ def aggregation_and_layout(target_decklist, collection, proxy_limit: int):
 
 if __name__ == "__main__":
     result_decklist = {}
-    my_params1 = {"identifiers" : [{"name" :"Underground Sea"}]}
+    my_params1 = {"identifiers" : [{"name" :"Underground Sea"}, {"games" : ["mtgo"]}]}
     my_params2 = {"identifiers" : []}
     MyHeaders = {
     "User-Agent" : "MyAppTest228322",
