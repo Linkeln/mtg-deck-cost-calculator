@@ -20,11 +20,11 @@ def read_decklist(f) -> dict:
     for line in f:       
         if line[0].isdigit():
             line=line.rstrip()
-            # print(line)
+            line=line.split(" //", 1)[0]
             
             card_amount, card_name = line.split(maxsplit=1)
             target_decklist.update({card_name : int(int(card_amount) + target_decklist.get(card_name, 0))}) #правильнее сделать как здесь или завести еще один массив?
-
+    #print(target_decklist)
     return target_decklist
 
 
@@ -61,19 +61,21 @@ def calculate_price(source_remaining_cards: dict) -> dict:
     
     my_responce = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params, timeout=10).json()
 
+    st.write(my_responce)
     for card in my_responce["data"]:
         if card["prices"]["eur"] != None:
-            result_decklist.update({card["name"] : float(card["prices"]["eur"])})
+            result_decklist.update({card["name"].split(' //', 1)[0] : float(card["prices"]["eur"])})
         elif card["prices"]["usd"] != None:
-            result_decklist.update({card["name"] : float(card["prices"]["usd"])})
+            result_decklist.update({card["name"].split(' //', 1)[0] : float(card["prices"]["usd"])})
         else:
-            result_decklist.update({card["name"] : 0})
+            result_decklist.update({card["name"].split(' //', 1)[0] : 0})
         
     return result_decklist
 
 def combine_total_result(remaining_cards_list: dict, price_list: dict):
     result_deck_price_list = {}
-    
+    print(remaining_cards_list)
+    print(price_list)
     for card in remaining_cards_list:
         result_deck_price_list.update({card: [remaining_cards_list[card], price_list[card]]})
 
