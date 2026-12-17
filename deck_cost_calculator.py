@@ -205,7 +205,7 @@ if __name__ == "__main__":
     "Accept" : "*/*",
     
     }
-    # my_get_params = {"fuzzy": "Zora, Spider Fancier"}
+    my_get_params = {"exact": "Underground sea", "game": ["paper"]}
     # my_params1["identifiers"].append({"name" : "Zora, Spider Fancier"})
     # my_params1["identifiers"].append({"name" : "Aunt May"})
 
@@ -215,11 +215,11 @@ if __name__ == "__main__":
     my_responce1 = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params1, timeout=10)
     # #my_responce2 = requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=my_params2, timeout=10)
     
-    # my_get_request  = requests.get("https://api.scryfall.com/cards/named", headers=MyHeaders, params=my_get_params)
+    my_get_request  = requests.get("https://api.scryfall.com/cards/named", headers=MyHeaders, params=my_get_params)
     
     print(my_responce1.text)
     # #print(my_responce2.text)
-    # # print(my_get_request.json()["name"])
+    print(my_get_request.json())
     
 
 
