@@ -86,13 +86,23 @@ def calculate_price(source_remaining_cards: dict) -> dict:
         elif card["prices"]["usd"] != None:
             result_decklist.update({card["name"].split(' //', 1)[0] : float(card["prices"]["usd"])})
         else:
-            # result_decklist.update({card["name"].split(' //', 1)[0] : 0})
+            # 
             missing_price_card_name = card["name"]
             missing_price_params = {
                 "q" : missing_price_card_name + " game:paper prefer:eur-low"
             }
-            missing_price_request = requests.get("https://api.scryfall.com/cards/search", headers=my_headers, params=missing_price_params)
-            result_decklist.update({missing_price_card_name.split(' //', 1)[0] : missing_price_request["prices"]["eur"]})
+            missing_price_request = requests.get("https://api.scryfall.com/cards/search", headers=my_headers, params=missing_price_params).json()
+            st.write(missing_price_request)
+            if missing_price_request["data"][0]["prices"]["eur"] != None:
+                result_decklist.update({missing_price_card_name.split(' //', 1)[0] : missing_price_request["data"][0]["prices"]["eur"]})
+            elif missing_price_request["data"][0]["prices"]["eur_foil"] != None:
+                result_decklist.update({missing_price_card_name.split(' //', 1)[0] : missing_price_request["data"][0]["prices"]["eur_foil"]})
+            elif missing_price_request["data"][0]["prices"]["usd"] != None:
+                result_decklist.update({missing_price_card_name.split(' //', 1)[0] : missing_price_request["data"][0]["prices"]["usd"]})
+            elif missing_price_request["data"][0]["prices"]["usd_foil"] != None:
+                result_decklist.update({missing_price_card_name.split(' //', 1)[0] : missing_price_request["data"][0]["prices"]["usd_foil"]})
+            else:
+                result_decklist.update({card["name"].split(' //', 1)[0] : 0})
         
     return result_decklist
 
@@ -146,12 +156,12 @@ def check_for_bullshit_not_found_cards_blyat(target_decklist: dict):
     if test_post_request_info["identifiers"][75:]:
         part_two = {"identifiers" : test_post_request_info["identifiers"][75:]}
         result_request["data"].extend(requests.post("https://api.scryfall.com/cards/collection", headers=my_headers, json=part_two, timeout=10).json()["data"])
-        st.write("Что то еще осталось ебать")
-        st.write(test_post_request_info["identifiers"][75:])
-    for card in result_request["data"]:
-        st.write(card["name"])
+        #st.write("Что то еще осталось ебать")
+        #st.write(test_post_request_info["identifiers"][75:])
+    #for card in result_request["data"]:
+        #st.write(card["name"])
     #st.write(part_one)
-    print(str(result_request)[:300])
+    #print(str(result_request)[:300])
     #st.write(test_post_request_info)
     for card in result_request["not_found"]:
         missing_card = requests.get("https://api.scryfall.com/cards/named", headers=my_headers, params={"fuzzy" : card["name"]}).json()
