@@ -92,7 +92,7 @@ def calculate_price(source_remaining_cards: dict) -> dict:
                 "q" : missing_price_card_name + " game:paper prefer:eur-low"
             }
             missing_price_request = requests.get("https://api.scryfall.com/cards/search", headers=my_headers, params=missing_price_params).json()
-            st.write(missing_price_request)
+            
             if missing_price_request["data"][0]["prices"]["eur"] != None:
                 result_decklist.update({missing_price_card_name.split(' //', 1)[0] : float(missing_price_request["data"][0]["prices"]["eur"])})
             elif missing_price_request["data"][0]["prices"]["eur_foil"] != None:
@@ -103,7 +103,7 @@ def calculate_price(source_remaining_cards: dict) -> dict:
                 result_decklist.update({missing_price_card_name.split(' //', 1)[0] : float(missing_price_request["data"][0]["prices"]["usd_foil"])})
             else:
                 result_decklist.update({card["name"].split(' //', 1)[0] : 0})
-    st.write(result_decklist)
+    
     return result_decklist
 
 def combine_total_result(remaining_cards_list: dict, price_list: dict):

@@ -3,7 +3,7 @@ import deck_cost_calculator as cal
 
 
 
-st.title("и1")
+st.title("Калькулятор стоимости колоды с учетом коллекции и прокси лимита")
 
 with open("MyCollection.txt", "r", encoding="utf-8") as f:
          collection = f.read()
