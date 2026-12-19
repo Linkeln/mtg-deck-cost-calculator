@@ -7,7 +7,7 @@ st.title("Калькулятор стоимости колоды с учетом
 
 with open("MyCollection.txt", "r", encoding="utf-8") as f:
          collection = f.read()
-pasted_decklist = st.text_area("huiasd")
+pasted_decklist = st.text_area("Введи деклист (mtggoldfish: copy for arena; moxfield: copy as plain text)")
 proxy_limit = st.selectbox("лимит проксей", options=[0, 8, 10, 16, 30])
 
 go_button = st.button("Начать подсчет ебать")

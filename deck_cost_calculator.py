@@ -1,7 +1,7 @@
 import requests
 import streamlit as st
 from itertools import islice
-
+import time
 my_headers = {
 "User-Agent" : "MyDeckCostCalculator_1.0",
 "Accept" : "*/*",
@@ -103,6 +103,7 @@ def calculate_price(source_remaining_cards: dict) -> dict:
                 result_decklist.update({missing_price_card_name.split(' //', 1)[0] : float(missing_price_request["data"][0]["prices"]["usd_foil"])})
             else:
                 result_decklist.update({card["name"].split(' //', 1)[0] : 0})
+            time.sleep(0.1)
     
     return result_decklist
 
@@ -167,6 +168,7 @@ def check_for_bullshit_not_found_cards_blyat(target_decklist: dict):
         missing_card = requests.get("https://api.scryfall.com/cards/named", headers=my_headers, params={"fuzzy" : card["name"]}).json()
         target_decklist.update({missing_card["name"] : target_decklist.get(card["name"])})
         target_decklist.pop(card["name"], None)
+        time.sleep(0.1)
         # тут должна быть небольшая задержка, потому что скрайфолл не поддерживает больше 10 запросов в секунду
         # но если у тебя в колоде больше 10 карт из спайдермена то ты долбаеб и заслуживаешь всех несчастий, что тебя настигнут
     return target_decklist
